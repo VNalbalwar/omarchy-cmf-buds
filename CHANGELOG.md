@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — 2026-12-23
+
+- Find my buds: the two-click confirmation now belongs to one pair of earbuds,
+  and commands for a pair that is no longer connected are dropped.
+- The tone is stopped when the helper is shut down while ringing.
+
 ## 1.1.0 — 2026-12-23
 
 Redesigned panel: dot-ring batteries, a sliding noise control selector with

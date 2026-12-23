@@ -1,5 +1,6 @@
 """Protocol tests. The frames are captures from CMF Buds 2 Plus, firmware 1.0.1.54."""
 import pathlib
+import subprocess
 import sys
 import unittest
 
@@ -56,6 +57,34 @@ class Commands(unittest.TestCase):
         for name, value in [("anc", "loud"), ("anc", []), ("eq", 9), ("eq", True), ("bass", 6),
                             ("latency", 1), ("ring", "yes"), ("reboot", True)]:
             self.assertIsNone(buds.command_frames(name, value, {}), (name, value))
+
+
+class Shutdown(unittest.TestCase):
+    def test_terminate_silences_a_ringing_pair(self):
+        """The shell stops the helper with SIGTERM, possibly mid-ring."""
+        script = """
+import os, socket, sys
+sys.path.insert(0, sys.argv[1])
+import buds
+ours, theirs = socket.socketpair()
+def connect(address):
+    pair = buds.Buds(ours)
+    pair.refresh = lambda keys=(): None
+    pair.apply("ring", True)
+    theirs.recv(4096)
+    return pair
+def serve(pair):
+    os.kill(os.getpid(), 15)
+    buds.time.sleep(5)
+buds.connect, buds.serve = connect, serve
+try:
+    buds.main(["buds", "AA:BB:CC:DD:EE:FF"])
+finally:
+    sys.stdout.buffer.write(theirs.recv(4096))
+"""
+        root = str(pathlib.Path(buds.__file__).parent)
+        out = subprocess.run([sys.executable, "-c", script, root], capture_output=True, timeout=20).stdout
+        self.assertEqual(buds.decode(bytearray(out)), [(buds.CMD_RING, b"\x02\x00"), (buds.CMD_RING, b"\x03\x00")])
 
 
 if __name__ == "__main__":

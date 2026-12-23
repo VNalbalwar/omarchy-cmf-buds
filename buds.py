@@ -13,6 +13,7 @@ import json
 import os
 import re
 import select
+import signal
 import socket
 import sys
 import time
@@ -258,6 +259,8 @@ def main(argv):
     if len(argv) != 2 or not re.fullmatch(r"(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", argv[1]):
         print(__doc__, file=sys.stderr)
         return 64
+    # The shell stops us with SIGTERM; exit normally so a ringing pair is silenced.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     buds = connect(argv[1])
     if buds is None:
         print("no control channel answered", file=sys.stderr)

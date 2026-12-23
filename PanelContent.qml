@@ -10,7 +10,12 @@ Column {
   property string title: ""
   property bool ready: false
   property bool failed: false
-  property bool ringArmed: false
+  // Address of the earbuds these controls belong to. The ring confirmation is
+  // tied to it, so a second click can never ring a different pair.
+  property string address: ""
+  property string armedFor: ""
+  readonly property bool ringArmed: armedFor !== "" && armedFor === address
+  onAddressChanged: armedFor = ""
 
   readonly property color ink: Commons.Color.popups.text
   readonly property color paper: Commons.Color.popups.background
@@ -22,7 +27,7 @@ Column {
   signal change(string name, var value)
   signal retry()
 
-  function reset() { ringArmed = false }
+  function reset() { armedFor = "" }
   function percent(level) { return strings.t("percent").arg(Commons.I18n.formatNumber(level)) }
 
   // Ids are the earbuds' own; the order is the one the phone app uses.
@@ -41,7 +46,7 @@ Column {
   spacing: Style.space(14)
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
-  Timer { id: disarm; interval: 4000; onTriggered: root.ringArmed = false }
+  Timer { id: disarm; interval: 4000; onTriggered: root.armedFor = "" }
 
   component Label: Text {
     textFormat: Text.PlainText
@@ -241,8 +246,8 @@ Column {
     label: root.buds.ringing ? strings.t("ring.stop") : root.ringArmed ? strings.t("ring.confirm") : strings.t("ring.find")
     onClicked: {
       if (root.buds.ringing) root.change("ring", false)
-      else if (root.ringArmed) { root.change("ring", true); root.ringArmed = false }
-      else { root.ringArmed = true; disarm.restart() }
+      else if (root.ringArmed) { root.change("ring", true); root.armedFor = "" }
+      else { root.armedFor = root.address; disarm.restart() }
     }
   }
 

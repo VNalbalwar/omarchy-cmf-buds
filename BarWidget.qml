@@ -19,7 +19,7 @@ BarWidget {
     var shell = bar ? bar.shell : null
     service = shell && typeof shell.serviceFor === "function" ? shell.serviceFor(moduleName) : null
   }
-  function set(name, value) { if (service) service.send(name, value) }
+  function set(name, value, address) { if (service) service.send(name, value, address) }
   function close() { popupOpen = false; content.reset() }
 
   // The device name is chosen by the device; keep markup out of the tooltip.
@@ -56,7 +56,7 @@ BarWidget {
       : ""
     // Right click flips between noise cancellation and transparency.
     onPressed: function(mouseButton) {
-      if (mouseButton === Qt.RightButton) root.set("anc", root.buds.anc === "transparency" ? "high" : "transparency")
+      if (mouseButton === Qt.RightButton) root.set("anc", root.buds.anc === "transparency" ? "high" : "transparency", root.service.address)
       else root.popupOpen = !root.popupOpen
     }
   }
@@ -81,9 +81,10 @@ BarWidget {
         width: parent.width
         buds: root.buds
         title: root.linked ? root.service.deviceName : ""
+        address: root.linked ? root.service.address : ""
         ready: root.ready
         failed: root.service !== null && root.service.failed
-        onChange: function(name, value) { root.set(name, value) }
+        onChange: function(name, value) { root.set(name, value, content.address) }
         onRetry: root.service.retry()
       }
     }

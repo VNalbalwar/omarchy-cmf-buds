@@ -27,8 +27,10 @@ Item {
   property bool failed: false
   property int attempts: 0
 
-  function send(name, value) {
-    if (helper.running) helper.write(JSON.stringify({ set: name, value: value }) + "\n")
+  // `target` is the pair the user was looking at; a command for any other
+  // pair than the one the helper is connected to is dropped.
+  function send(name, value, target) {
+    if (helper.running && target === address && helper.target === address) helper.write(JSON.stringify({ set: name, value: value }) + "\n")
   }
 
   function retry() {
@@ -42,6 +44,7 @@ Item {
     if (!address || helper.running) return
     helper.command = ["/usr/bin/python3", "-I",
       decodeURIComponent(String(Qt.resolvedUrl("buds.py")).replace(/^file:\/\//, "")), address]
+    helper.target = address
     helper.running = true
   }
 
@@ -57,10 +60,11 @@ Item {
 
   Process {
     id: helper
+    property string target: ""
     stdinEnabled: true
     stdout: SplitParser {
       onRead: function(line) {
-        if (line.length > 4096) return
+        if (line.length > 4096 || helper.target !== root.address) return
         try {
           root.buds = JSON.parse(line)
           root.attempts = 0
@@ -73,6 +77,12 @@ Item {
     onExited: {
       root.buds = ({})
       if (!root.address) return
+      // Stopped on purpose to switch pairs: not a failure.
+      if (helper.target !== root.address) {
+        restart.interval = 1500
+        restart.restart()
+        return
+      }
       root.attempts += 1
       root.failed = root.attempts >= 3
       restart.interval = Math.min(60000, 2000 * Math.pow(2, root.attempts - 1))

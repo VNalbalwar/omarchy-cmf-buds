@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.vnalbalwar.cmf-buds",
+  "name": "CMF Buds Control",
+  "version": "1.0.0",
+  "author": "Viraj Nalbalwar",
+  "license": "MIT",
+  "description": "Noise control, equalizer, bass and battery for CMF Buds 2 Plus and other Nothing/CMF earbuds. No setup step or extra software.",
+  "kinds": ["service", "bar-widget"],
+  "entryPoints": { "service": "Service.qml", "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "CMF Buds Control",
+    "description": "Noise control, equalizer, bass and battery for Nothing and CMF earbuds",
+    "category": "Audio",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

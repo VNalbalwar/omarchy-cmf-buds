@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.vnalbalwar.cmf-buds",
   "name": "CMF Buds Control",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Viraj Nalbalwar",
   "license": "MIT",
   "description": "Noise control, equalizer, bass and battery for CMF Buds 2 Plus and other Nothing/CMF earbuds. No setup step or extra software.",
